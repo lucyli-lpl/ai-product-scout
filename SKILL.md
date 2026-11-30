@@ -2,119 +2,174 @@
 name: ai-product-scout
 description: >-
   Discover and dissect high-taste, small-and-focused ("小而精") AI products, micro-tools,
-  and creative projects from Show HN, Product Hunt, builder communities, and X (Twitter)
-  posts for an AI Product Manager's portfolio. Zero-account, zero-ban-risk workflow using
-  public web search, page fetching, and the FxTwitter API. Use when the user asks to scout
-  AI product ideas, find weekend-buildable AI portfolio inspirations, look for cool AI
-  projects to clone or remix, or dissect a specific X post as a product case study.
+  and creative projects from Show HN, Product Hunt, design galleries, builder communities,
+  and X (Twitter) posts for an AI Product Manager's portfolio, and run a visual-taste
+  calibration loop alongside. Zero-account, zero-ban-risk workflow using public web search,
+  page fetching, and the FxTwitter API. Use when the user asks to scout AI product ideas,
+  find weekend-buildable AI portfolio inspirations, look for cool AI projects to clone or
+  remix, calibrate their visual taste, or dissect a specific X post as a product case study.
 ---
 
 # AI Product Scout (小而精 AI 作品集选题雷达)
 
-Help an AI Product Manager discover, filter, and dissect high-taste, small, completable AI products, prioritizing **high completion rate** (can be cloned/remixed in 1–7 days), **strong AI product taste**, and **AI that is actually necessary** to the product.
+Help an AI Product Manager find small, completable AI products that **grab attention within 10 seconds**, rebuild them, and **strengthen them with their own AI product judgment** — producing a portfolio of varied, finished pieces for resumes and social media. Alongside, run a **visual calibration loop** so the user's visual taste improves and gets recorded over time.
 
-> Tool names below are neutral: "web search" = your agent's search tool (e.g. `search_web`, `WebSearch`); "page fetch" = your agent's URL-reading tool (e.g. `read_url`, `WebFetch`). Use whatever your runtime provides.
+Two stages, two different standards:
+- **Selecting a case** asks: does it hook a stranger fast, is the AI necessary, can it be finished?
+- **Strengthening a case** is where the PM's judgment shows (error handling, human–AI boundary, sharper niche, craft). Do not demand that judgment from the original; most small tools don't have it, and that gap is the opportunity.
+
+> Tool names below are neutral: "web search" = your agent's search tool (e.g. `search_web`, `WebSearch`); "page fetch" = your agent's URL-reading tool (e.g. `read_url`, `WebFetch`); "screenshot" = any browser tool that can render a page and let you look at it. Use whatever your runtime provides.
 
 ## Ground Rules (apply to every step)
 
-1. **Facts come from fetched pages, not search snippets or memory.** Every claim in a card (what the product does, its tech, whether it is open-source, what the AI does) must be traceable to a page you actually fetched in this run. Anything you could not verify is either dropped or explicitly marked `（未核实）`. Never invent features, repos, or companion assets.
-2. **One product per card.** Never merge two products into one pick ("A / B"). If two products illustrate the same idea, pick the better one and mention the other in one line at most.
-3. **Show your scoring.** Every card exposes its criteria scores with one-line evidence (see Step 5), so the user can audit why it passed.
+1. **Facts come from fetched pages, not search snippets or memory.** Every claim in a card must be traceable to a page you fetched in this run. Anything unverified is dropped or marked `（未核实）`. Never invent features, repos, or companion assets.
+2. **One product per card.** Never merge two products into one pick.
+3. **Show your scoring with evidence** (see Step 6), so the user can audit every pass.
+4. **Never judge visual beauty on your own.** Visual quality counts only with external curation evidence or a screenshot compared against the user's taste references (see Step 4). Otherwise mark it `视觉待你判断`.
+
+## Files the Skill Reads and Writes
+
+Both live in the working directory by default; the user may point to other paths.
+
+- **`scout-history.md`** — every recommended project, one line each:
+  `- YYYY-MM-DD | <项目名> | <main URL> | hook: 视觉/交互/功能 | picked/not picked`
+- **`taste-profile.md`** — the user's visual taste, built from their own verdicts:
+  ```markdown
+  ## 喜欢
+  - <名称> | <URL> | 我的判断：<一句话，用户原话> | 外部信号：<Godly / SOTD / …>
+  ## 不喜欢 / 看着高级但平庸
+  - <名称> | <URL> | 我的判断：<一句话> | 外部信号：<…>
+  ```
+  Only the user's own words go in "我的判断". Never fill it in for them.
+
+If either file is missing, proceed and offer to start it at the end.
 
 ## Core Workflow
 
-### Step 0: Load Scouting History (Dedupe)
+### Step 0: Load History and Taste Profile
 
-Look for a scouting log (default: `scout-history.md` in the working directory, or a path the user has told you). It lists previously recommended projects (name + main URL + date).
-- If found: exclude every project already in it, unless the user explicitly asks to revisit one.
-- If not found: proceed, and note at the end that a log can be started.
+- Exclude every project already in `scout-history.md` unless the user asks to revisit one.
+- Count hook types among the user's **picked** projects. The type with the fewest picks gets priority this run (portfolio diversity).
+- Read `taste-profile.md` if present; it is the only reference for visual judgments.
 
 ### Step 1: Discover Candidates (Zero-Login, Zero-Ban-Risk)
 
-Default time window: **the last 30 days** (the user may widen or narrow it). Put the current year and month in queries, and prefer results with a visible launch/post date inside the window.
+Default time window: **the last 30 days** (the user may change it). Put the current year and month in queries, prefer results with a visible date inside the window, and vary at least one query per run.
 
-Run targeted web searches across complementary sources. Avoid `site:x.com` (search engines rarely index it well); X demos are usually cross-posted to the sources below.
+**Track A — AI product cases** (for clone cards):
+1. **Show HN**: `"Show HN" AI <month> <year>`, `"Show HN" AI tool <niche keyword> <year>`
+2. **Product Hunt**: `Product Hunt AI launch <month> <year>` — note Product of the Day / top-5 placements
+3. **Indie showcases** (r/SideProject, builder blogs, X roundups): `"weekend project" OR "tiny AI app" demo <year>`, `"design engineer" AI interactive <year>`
 
-1. **Hacker News (Show HN)** — highest signal-to-noise:
-   - `"Show HN" AI <current month> <current year>`
-   - `"Show HN" AI canvas OR visual OR "micro tool" <current year>`
-2. **Product Hunt** — strong visual polish and clear positioning:
-   - `Product Hunt AI launch <current month> <current year> small tool`
-3. **Indie / vibe-coding showcases** (r/SideProject, indie builder blogs, X-curated roundups):
-   - `"weekend project" OR "tiny AI app" interactive demo <current year>`
-   - `"design engineer" AI interactive UI github <current year>`
+**Track B — Visual calibration** (curated visual work, AI not required):
+- Design galleries: **Godly** (godly.website), **Land-book**, **Awwwards** (Site of the Day / Honorable Mention), **Siteinspire**, **Minimal Gallery**, **One Page Love**
+- Search e.g. `Awwwards site of the day <month> <year>`, `godly website <category>`, `land-book <category> <year>`
+- Prefer categories close to the user's portfolio: tools, AI products, personal sites, data/reading interfaces
 
-Vary at least one query per run (different niche, interaction keyword, or audience) so consecutive runs do not return the same pool.
-
-> If the user provides specific `x.com` / `twitter.com` status URLs, skip broad discovery and go straight to Step 2. X is a first-class source only in this case; in broad discovery it is reached through cross-posts.
+Avoid `site:x.com` in broad search. If the user provides `x.com` / `twitter.com` status URLs, go straight to Step 2.
 
 ### Step 2: Enrich X Posts (When Exact Tweet URLs Exist)
-
-For `x.com/<user>/status/<id>` or `twitter.com/<user>/status/<id>` URLs, run the bundled zero-login fetcher to get exact text, engagement metrics, quoted tweets, and embedded links:
 
 ```bash
 python3 scripts/fetch_tweet.py <tweet_url_1> [tweet_url_2 ...]
 ```
 
-The script calls the public `api.fxtwitter.com` endpoint (needs network access; if the sandbox blocks it, rely on search results or ask before bypassing the sandbox).
+Calls the public `api.fxtwitter.com` endpoint (needs network; if blocked, rely on search results or ask before bypassing the sandbox). Record **bookmarks ÷ likes**: a high ratio (roughly ≥ 0.3) means people want to save it, a useful external signal for visual and utility hooks.
 
 ### Step 3: Verify Each Shortlisted Candidate (Mandatory)
 
-For every candidate that might make the final list, **fetch its homepage / demo page** (and its Show HN / Product Hunt page or GitHub README if available). From the fetched content, write down:
-- What it actually does (one sentence, in your own words, from the page)
+Fetch each candidate's homepage / demo (and its Show HN / PH page or README if available). From fetched content, note:
+- What it actually does (one sentence, your own words)
 - Launch / post date
-- Where the AI runs at runtime (which step, what input → what output)
+- Where the AI runs at runtime (input → AI step → output)
 - Whether it needs persistent backend work (scheduled jobs, crawling, storage, auth, payments, real-time sync)
+- External signals found (gallery listing, PH ranking, bookmark ratio, notable reposts)
 
-Drop any candidate whose real URL cannot be verified, or whose page contradicts what the search snippet implied.
+Drop candidates whose URL cannot be verified or whose page contradicts the snippet.
 
-### Step 4: Filter by AI Product Taste & Completion Rate
+### Step 4: Judge the Visual Hook (Evidence Only)
 
-**Hard exclusions** (reject immediately):
-- Big-lab model release news, benchmark debates, prompt-list clickbait, paid-course promotions, generic ChatGPT-wrapper chatbots.
-- Massive platforms/SaaS suites needing months of engineering or complex multi-tenant infra.
-- Projects already in the scouting history.
-- Launched outside the time window (unless the user widened it).
+A visual judgment is allowed only with at least one of:
+1. **External curation signal**: listed on a design gallery above, PH Product of the Day / top 5, high X bookmark ratio, or reposted by recognized designers.
+2. **Screenshot + taste reference**: you rendered and looked at the page, and compared it with `taste-profile.md` — ask "is this closer to what the user likes or dislikes, and why?", not "is this beautiful in general?". Watch for your own bias toward generic polish (glossy gradients, dark-plus-gold "luxury", default card grids); distinctiveness beats slickness.
 
-**Veto gate — Why AI (must pass):**
-State concretely what the AI does at runtime. Then ask: *if the AI were removed, would the product still basically work?* If yes (e.g. sliders that only change CSS variables, a gallery of static prompts, a template site), the AI is decoration → **reject**, regardless of how good the UI is.
+With neither, write `视觉待你判断` and give the link.
 
-**Then keep only projects passing at least 4 of these 6 criteria:**
+### Step 5: Filter Track A Cases
 
-1. **单点破局 (One Sharp Job)**: One concrete micro-pain point or one delightful experience. No feature bloat.
-2. **去对话框化 (Beyond the Chatbox)**: AI is embedded into natural interaction (canvas, inline highlight, drag-and-drop, live preview, structured artifact) **and the AI itself drives that interaction** — a non-chat UI wrapped around non-AI logic does not count.
-3. **10 秒 Aha Moment**: A visitor (or hiring manager) grasps the value within 10 seconds — ideally zero-login try-now or strong visual payoff.
-4. **人机边界克制 (Human-in-the-Loop Taste)**: AI handles the tedious 80% while leaving clean, tactile human controls for the final 20%.
-5. **高完成率 (Weekend–1 Week MVP)**: Core loop can be rebuilt with a lightweight stack (front end + 1–2 model calls). Apply the effort rules below before judging.
-6. **可发散叙事 (Remixable for Portfolio)**: Easy to add a personal twist so the PM can tell a *Problem → Insight → Why AI → Interaction Design* story.
+**Hard exclusions**: big-lab release news, benchmark debates, prompt-list clickbait, paid courses, generic ChatGPT-wrapper chatbots; massive platforms needing months of engineering; projects in history; launched outside the time window.
 
-**Effort rules (for criterion 5 and the card's estimate):**
-- Identify the **single hardest part** of the core loop and estimate it first; the total cannot be smaller than that.
-- Add at least +2 days for each of: scheduled/background jobs, web crawling of arbitrary sites (JS rendering, anti-bot), persistent storage with user accounts, third-party OAuth, real-time multi-user sync.
-- If the MVP is only feasible by faking/scripting the AI part, say so and estimate both "scripted demo" and "real AI" versions.
+**Veto gate — Why AI (must pass):** state what the AI does at runtime. If the product would still basically work with the AI removed (sliders that only change CSS, a static prompt gallery, a template site), reject it.
 
-### Step 5: Output Curated "Portfolio Clone Cards"
+**Selection criteria** (keep projects that pass 10-Second Aha plus at least 2 of the other 3):
 
-**Source link rule:** every pick includes at least one real, directly clickable URL that you fetched in Step 3. Provide up to 3: **Original post / discussion** (X / Show HN / Product Hunt), **Live demo / website**, **GitHub repo**. Never write vague labels without a link, and never guess URLs.
+1. **10 秒 Aha (required)** — a stranger scrolling a resume or feed thinks "that's good" within 10 seconds. The hook is one of:
+   - **视觉 (Visual)**: striking enough to screenshot — must be backed by Step 4 evidence
+   - **交互 (Interaction)**: a way of operating that feels clever
+   - **功能 (Utility)**: niche enough to hit one specific small problem precisely, however small
+   Two checks, both required:
+   - *Communicable*: explainable in one sentence + one GIF. If it needs a paragraph, it fails.
+   - *Worth communicating*: the hook is strong, with evidence (Step 4 signal, a concrete before/after, or a pain point clearly stated by real users in the discussion thread).
+2. **单点够垂 (One Sharp Niche)**: specific scene and audience; does one job, no bloat.
+3. **人机分工克制 (Restrained Human–AI Split)**: AI does the tedious part; the human keeps clean, tactile control over what matters.
+4. **可加强空间 (Room to Strengthen)**: the original leaves visible gaps where the PM's judgment can add value (see the enhancement menu in Step 6).
 
-Present **3 to 5** picks (quality over quantity; fewer is fine if few pass). Use this structure in Chinese:
+**Bonus (not a gate) — 界面贴合任务 (Interface Fits the Task)**: open-ended exploration may suit chat; structured, spatial, or visual output suits direct manipulation. Credit products whose interface matches the task shape. Do not reject a product just for using chat.
+
+**Effort rules** (for the feasibility estimate):
+- Identify the **single hardest part** of the core loop and estimate it first; the total cannot be smaller.
+- Add at least +2 days each for: scheduled/background jobs, crawling arbitrary sites (JS rendering, anti-bot), persistent storage with accounts, third-party OAuth, real-time multi-user sync.
+- If the MVP is only feasible by scripting the AI part, give both "scripted demo" and "real AI" estimates.
+- Anything beyond ~7 days of real-AI work fails feasibility.
+
+### Step 6: Output
+
+Write in Chinese. Two sections.
+
+#### Section 1 — Clone Cards (3–5 picks, fewer if few pass)
+
+Prefer the hook type the user has fewest of (Step 0), and avoid a batch where every pick has the same hook type.
 
 ```markdown
 ## 本期精选（共 N 个 · 时间窗：YYYY-MM-DD ~ YYYY-MM-DD）
 
 ### 1. <项目名> — <一句话核心价值>
-- **直达链接**：[原帖/讨论](URL) · [在线 Demo / 官网](URL) · [GitHub](URL)（只保留本次实际打开核实过的链接；附发布日期与热度数据，如有）
-- **它实际在做什么**：2 句话，只根据抓取到的页面写；未核实的细节标注（未核实）
-- **Why AI（运行时 AI 在哪一步）**：输入什么 → AI 做什么 → 输出什么；去掉 AI 还剩什么
-- **AI Product Taste 拆解**：
-  - **交互巧思**：它如何避免做成普通聊天框？
-  - **人机分工**：AI 做什么，人控制什么？
-- **评分**：单点 ✓/✗ · 去对话框 ✓/✗ · 10 秒 Aha ✓/✗ · 人机边界 ✓/✗ · 高完成率 ✓/✗ · 可发散 ✓/✗（每项一句证据，可折叠成一行）
+- **直达链接**：[原帖/讨论](URL) · [在线 Demo / 官网](URL) · [GitHub](URL)（只保留本次实际打开核实过的链接；附发布日期与外部信号）
+- **钩子类型**：视觉 / 交互 / 功能 —— <一句话 + 一个 GIF 会拍什么>
+- **它实际在做什么**：2 句话，只根据抓取到的页面写；未核实的标注（未核实）
+- **Why AI**：输入什么 → AI 做什么 → 输出什么；去掉 AI 还剩什么
+- **评分**：10 秒 Aha ✓/✗ · 单点够垂 ✓/✗ · 人机分工 ✓/✗ · 可加强空间 ✓/✗ · 界面贴合任务（加分）✓/–（每项一句证据）
 - **复刻可行性**：`难度：★☆☆ ~ ★★★` | `预计 MVP 周期：X 天` | `核心技术/API：...`
   - **最难的一块**：最可能卡住的环节，以及它为什么决定工期
-- **PM 个人发散建议**：1~2 个具体微创新方向，避免纯抄袭，突出产品思考
+- **PM 加强方向**（从下方菜单选 1~2 项，写成具体改法）：
 ```
 
-End with a **1-line action prompt**: recommend the single best pick for this weekend (weigh completion odds *and* how much finishing it demonstrates AI product judgment), and ask whether the user wants to (a) deep-dive into a PRD + MVP spec for one pick, or (b) append this batch to the scouting log.
+**Enhancement menu** (where the portfolio piece shows judgment, not just cloning):
+- **为犯错而设计 (Design for Failure)**: make model errors visible and cheap to fix — confidence cues, sources, undo, editable intermediate results.
+- **边界放对位置 (Put the Boundary Right)**: let the AI take what it does reliably and put a human check where errors are costly. Reference: [AI Application Capability Boundary Methodology](https://github.com/lucyli-lpl/ai-pm-fieldbook/tree/master/methodology).
+- **换一个更垂的场景 (Sharper Niche)**: the same core loop aimed at a narrower audience with a more concrete pain point.
+- **细节手艺 (Craft)**: streaming, waiting states, empty states, microcopy, first-run experience.
 
-When appending to the log, add one line per pick: `- YYYY-MM-DD | <项目名> | <main URL> | picked/not picked`.
+#### Section 2 — 视觉校准（3–5 items from Track B）
+
+The purpose is taste training through external feedback. Pick items with clear curation signals, ideally in categories close to the user's portfolio, and include at least one that looks polished but is generic (a likely "looks premium but ordinary" contrast) without labeling which one.
+
+```markdown
+## 视觉校准（先判断，再展开看外界评价）
+
+### A. <名称> — [链接](URL) · 类别：<工具 / 个人站 / AI 产品 / …>
+你的判断（一句话）：____
+
+<details><summary>外界评价与拆解</summary>
+
+- 外部信号：<Godly 收录 / Awwwards SOTD / PH #1 / 收藏比 0.4 …>
+- 好在哪 / 平庸在哪：2~3 条具体手法（配色、字体、留白、动效、信息层级）
+- 可迁移到你的作品：<一句话>
+</details>
+```
+
+#### Closing
+
+End with one line: recommend the single best clone pick for this weekend (weigh completion odds and how much finishing it shows AI product judgment), then ask the user to:
+1. Fill in their one-line verdicts for the visual calibration items — after they reply, give feedback on where their judgment matched or diverged from the external signals and why, then append each verdict to `taste-profile.md` (喜欢 or 不喜欢 by their call, their exact words).
+2. Choose: (a) PRD + MVP spec for a pick, or (b) append this batch to `scout-history.md`.
