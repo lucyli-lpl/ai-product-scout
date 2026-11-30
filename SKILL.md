@@ -56,13 +56,18 @@ Reject noise aggressively. **Exclude**:
 
 ### Step 4: Output Curated "Portfolio Clone Cards"
 
+**Strict Source Link Rule (Mandatory)**:
+- Every recommended project **MUST** include at least one **real, directly clickable URL** (never write vague labels like "from Show HN" without a link, and never invent or guess URLs).
+- Prioritize providing up to 3 direct links per project whenever available: **Original Post / Discussion URL** (X post / Show HN thread / Product Hunt page), **Live Demo / Website URL**, and **GitHub Repo URL**.
+- If a search summary only returns a redirect URL or lacks a direct link, run a targeted follow-up `search_web` query for the exact project name to verify its real homepage / GitHub / HN URL. Drop any candidate whose real URL cannot be verified.
+
 Present **3 to 5** top picks (quality over quantity). Use this exact structure in Chinese:
 
 ```markdown
 ## 本期精选（共 N 个）
 
 ### 1. <项目名> — <一句话核心价值>
-- **来源**：[原帖 / 项目链接](URL)（如有互动/热度数据一并标注）
+- **直达链接**：[原帖/讨论](URL) · [在线 Demo / 官网](URL) · [GitHub](URL)（保留实际核实到的链接，并附互动/热度数据如有）
 - **解决什么问题 / 视觉亮点**：用 2 句话说清“为什么让人眼前一亮”
 - **AI Product Taste 拆解**：
   - **交互巧思**：它如何避免做成普通聊天框？
