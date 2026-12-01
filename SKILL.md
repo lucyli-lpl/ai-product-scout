@@ -99,9 +99,12 @@ With neither, write `视觉待你判断` and give the link.
 
 ### Step 5: Filter Track A Cases
 
-**Hard exclusions**: big-lab release news, benchmark debates, prompt-list clickbait, paid courses, generic ChatGPT-wrapper chatbots; massive platforms needing months of engineering; projects in history; launched outside the time window.
+**Hard exclusions**: big-lab release news, benchmark debates, prompt-list clickbait, paid courses, generic ChatGPT-wrapper chatbots; zero-traction hackathon/challenge throwaways built purely to fit a prompt rather than a real user need; massive platforms needing months of engineering; projects in history; launched outside the time window.
 
-**Veto gate — Why AI (must pass):** state what the AI does at runtime. If the product would still basically work with the AI removed (sliders that only change CSS, a static prompt gallery, a template site), reject it.
+**Veto gates (all 3 must pass):**
+1. **Why AI**: state what the AI does at runtime. If the product would still basically work with the AI removed (sliders that only change CSS, a static prompt gallery, a template site), reject it.
+2. **Not Just a General-Assistant Call**: ask *could a user get 80% of the same result by simply opening a general multimodal assistant (e.g. ChatGPT / Doubao) and sending a photo or one prompt?* If yes, reject it — a standalone micro-tool must earn its existence via dedicated structured UI, workflow embedding, batch/persistent state, or dramatically lower friction.
+3. **Real User Behavior (Not Demo Fantasy)**: ask *would the target audience actually open a new standalone tool in this real-world moment and complete the loop?* Reject wishful-thinking demos with mismatched user habits (e.g. expecting low-vision seniors to adopt a new web app, or expecting messy-room owners to tidy up just from seeing an AI-rendered photo).
 
 **Selection criteria** (keep projects that pass 10-Second Aha plus at least 2 of the other 3):
 
