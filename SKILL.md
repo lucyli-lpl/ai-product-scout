@@ -59,16 +59,17 @@ Default time window: **the last 30 days** (the user may change it). Put the curr
 Run **both Track A and Track B by default**; if the user explicitly asks for only project ideas or only visual calibration, run just that track to keep the session fast and focused.
 
 **Track A — AI product cases** (for clone cards):
-1. **Show HN**: `"Show HN" AI <month> <year>`, `"Show HN" AI tool <niche keyword> <year>`
-2. **Product Hunt**: `Product Hunt AI launch <month> <year>` — note Product of the Day / top-5 placements
-3. **Indie showcases** (r/SideProject, builder blogs, X roundups): `"weekend project" OR "tiny AI app" demo <year>`, `"design engineer" AI interactive <year>`
+1. **X (Twitter) direct search** (when your runtime has an agent search tool that indexes `x.com`, such as Keenable `site: "x.com"` or Parallel `site:x.com`): search e.g. `site:x.com ("built a" OR "shipped" OR "weekend project" OR "side project") AI tool OR app <year>`, then run Step 2 (`fetch_tweet.py` / FxTwitter) to verify full text and calculate **bookmarks ÷ likes**. If your search tool blocks `site:x.com`, fall back to X cross-posts via the sources below.
+2. **Show HN**: `"Show HN" AI <month> <year>`, `"Show HN" AI tool <niche keyword> <year>`
+3. **Product Hunt**: `Product Hunt AI launch <month> <year>` — note Product of the Day / top-5 placements
+4. **Indie showcases** (r/SideProject, builder blogs, X roundups): `"weekend project" OR "tiny AI app" demo <year>`, `"design engineer" AI interactive <year>`
 
 **Track B — Visual calibration** (curated visual work, AI not required):
 - Design galleries: **Godly** (godly.website), **Land-book**, **Awwwards** (Site of the Day / Honorable Mention), **Siteinspire**, **Minimal Gallery**, **One Page Love**
 - Search e.g. `Awwwards site of the day <month> <year>`, `godly website <category>`, `land-book <category> <year>`
 - Prefer categories close to the user's portfolio: tools, AI products, personal sites, data/reading interfaces
 
-Avoid `site:x.com` in broad search. If the user provides `x.com` / `twitter.com` status URLs, go straight to Step 2.
+If the user provides `x.com` / `twitter.com` status URLs directly, go straight to Step 2.
 
 ### Step 2: Enrich X Posts (When Exact Tweet URLs Exist)
 
