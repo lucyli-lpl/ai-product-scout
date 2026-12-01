@@ -18,7 +18,7 @@ Two stages, two different standards:
 - **Selecting a case** asks: does it hook a stranger fast, is the AI necessary, can it be finished?
 - **Strengthening a case** is where the PM's judgment shows (error handling, human–AI boundary, sharper niche, craft). Do not demand that judgment from the original; most small tools don't have it, and that gap is the opportunity.
 
-> Tool names below are neutral: "web search" = your agent's search tool (e.g. `search_web`, `WebSearch`); "page fetch" = your agent's URL-reading tool (e.g. `read_url`, `WebFetch`); "screenshot" = any browser tool that can render a page and let you look at it. Use whatever your runtime provides.
+> Tool names below are neutral: "web search" = your agent's search tool (e.g. `search_web`, `WebSearch`, `search_web_pages`); "page fetch" = your agent's URL-reading tool (e.g. `fetch_page_content`, `web_fetch`, `WebFetch`, `read_url`); "screenshot" = any browser tool/subagent that can render a page and let you look at it. Use whatever your runtime provides.
 
 ## Ground Rules (apply to every step)
 
@@ -29,7 +29,7 @@ Two stages, two different standards:
 
 ## Files the Skill Reads and Writes
 
-Both live in the working directory by default; the user may point to other paths.
+Prefer storing both in a single dedicated personal folder (e.g. the user's portfolio directory or skill data folder) rather than scattering them across unrelated work workspaces. If no path has been configured yet, ask where to save them before creating them for the first time.
 
 - **`scout-history.md`** — every recommended project, one line each:
   `- YYYY-MM-DD | <项目名> | <main URL> | hook: 视觉/交互/功能 | picked/not picked`
@@ -55,6 +55,8 @@ If either file is missing, proceed and offer to start it at the end.
 ### Step 1: Discover Candidates (Zero-Login, Zero-Ban-Risk)
 
 Default time window: **the last 30 days** (the user may change it). Put the current year and month in queries, prefer results with a visible date inside the window, and vary at least one query per run.
+
+Run **both Track A and Track B by default**; if the user explicitly asks for only project ideas or only visual calibration, run just that track to keep the session fast and focused.
 
 **Track A — AI product cases** (for clone cards):
 1. **Show HN**: `"Show HN" AI <month> <year>`, `"Show HN" AI tool <niche keyword> <year>`
